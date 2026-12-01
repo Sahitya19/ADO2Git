@@ -8,3 +8,48 @@ We won't build a self-hosted ACA runner image. The kit we prepared is kept only 
 Testing: We ran one workflow (runner-test) on a GitHub-hosted runner, and it passed.
 
 The org owner needs to give our repos access to the cencora runner group, and the firewall rule to allow 52.242.194.21 on port 443 to the state storage and Key Vaults
+
+
+-------------------
+
+
+h3. 1. Repo design: ADO to GitHub (cencora.ghe.com / ADHPlatform)
+||Item||ADO today||GitHub target||
+|Modules|Modernization_Terraform (Modules/, branch module_publish_prd)|One repo per module under ADHPlatform (pilot: ADHPlatform/SPN), with history|
+|Module versions|Azure Artifacts feed ADH-IAC-MODULES (Universal Packages)|Git semver tags vX.Y.Z + GitHub Release|
+|tfvars|Custodian_Infrastructure_Deployment_Terraform: CoreInfra/<custodian>/<NonProd/Prod>/*.tfvars|Same layout in the deployment repo|
+|Module manifest|modules_manifest.csv pins Artifact version|modules_manifest.csv pins git tag (e.g. SPN = v0.0.4); changed via reviewed PR|
+|Pipelines|.azure-pipelines/Pipeline.*.yaml (21 pipelines)|.github/workflows/*.yml in the SAME repo as tfvars (one per pipeline)|
+|Backend config|.global/backend_config.csv|Unchanged|
+
+h3. 2. Workflows
+||Workflow||Repo||Trigger||Purpose||
+|Module CI|Each module repo|Every PR|terraform fmt + validate|
+|Module Release|Each module repo|Manual (version input)|Checks CHANGELOG section, creates tag + Release|
+|Deployment (e.g. 5- Service Principal - Utility Pipeline)|Deployment repo|Manual|Plan > Approval > Apply for a custodian/env|
+
+h3. 3. What changes vs. stays
+||Area||ADO||GitHub||
+|Run inputs|Custodian, Env, Sub Group, Agent Pool|custodianShortName, deploymentEnvironment, subGroup, runnerType, planOnly|
+|Azure auth|Service connection|OIDC (azure/login)|
+|Variables|Variable groups|GitHub variables + environments|
+|Approvals|ADO approvals|Environment reviewers (required for Prod)|
+|Agents|Self-hosted ACA agents|Cencora shared runners (linux-x64-ubuntu-latest)|
+|Terraform code, scripts, folder layout|-|No change|
+
+h3. 4. Standards
+||Standard||Decision||
+|Auth to GitHub|gh CLI, no PATs|
+|Actions|Pinned by SHA|
+|Security|CodeQL enabled|
+|Protection|Rulesets for main branch and tags|
+|Changelog|CHANGELOG.md required per release|
+
+h3. 5. Outcome
+||Item||Status||
+|Design agreed and proven on SPN pilot|Done|
+|SPN module repo + tags|Done|
+|Module Release + CHANGELOG|Done|
+|SPN deployment workflow|Done|
+|OIDC NonProd|Done|
+|Remaining 20 pipelines|Planned in waves (starting PreSHA, Populate KVs)|
