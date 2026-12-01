@@ -1,0 +1,10 @@
+We'll use the GitHub-hosted Cencora runners, as the Cloud team recommended.
+
+Runner group: cencora, shared across the org
+Label: linux-x64-ubuntu-latest, with VNET integration and outbound IP 52.242.194.21
+Azure jobs use runs-on: linux-x64-ubuntu-latest. Jobs that only need the public internet use ubuntu-latest.
+We won't build a self-hosted ACA runner image. The kit we prepared is kept only as a fallback.
+
+Testing: We ran one workflow (runner-test) on a GitHub-hosted runner, and it passed.
+
+The org owner needs to give our repos access to the cencora runner group, and the firewall rule to allow 52.242.194.21 on port 443 to the state storage and Key Vaults
