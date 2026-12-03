@@ -1,0 +1,3 @@
+is it possible to keep deployment files in org ADHPlatform-IAC , i mean repo custodian_deployment_terraform repo from ADHPlatform to ADHPlatform-IAC and workflow n tfvars will be in ADHPlatform-IAC and terraform modules and deployment folder calling modules will be under ADHPlatform . workflow can have reference of modules from different git Org right? what all needed to be set and for OIDC
+can you help me with git copilot skill or script that i can run to scan current files in git and ADO and migrate as mentioned above
+-
